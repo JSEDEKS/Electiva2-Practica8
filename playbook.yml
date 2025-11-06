@@ -1,0 +1,46 @@
+---
+- name: Configurar servidores Ubuntu con Ansible
+  hosts: all
+  become: yes   # ejecuta las tareas con privilegios de sudo
+  tasks:
+
+    - name: 🧼 Actualizar los paquetes del sistema operativo
+      ansible.builtin.apt:
+        update_cache: yes
+        upgrade: yes
+
+    - name: 👤 Crear el usuario 'itla'
+      ansible.builtin.user:
+        name: itla
+        password: "{{ 'itla' | password_hash('sha512') }}"
+        shell: /bin/bash
+        state: present
+
+    - name: 📁 Crear la carpeta 'app' en /home/itla
+      ansible.builtin.file:
+        path: /home/itla/app
+        state: directory
+        owner: itla
+        group: itla
+        mode: '0755'
+
+    - name: 📄 Crear el archivo 'hola.txt' dentro de /home/itla/app
+      ansible.builtin.copy:
+        dest: /home/itla/app/hola.txt
+        content: "Hola desde {{ inventory_hostname }} "
+        owner: itla
+        group: itla
+        mode: '0644'
+
+    - name: 🐮 Instalar las aplicaciones cowsay y htop
+      ansible.builtin.apt:
+        name:
+          - cowsay
+          - htop
+        state: present
+- name: Hacer que los servidores digan hola con cowsay
+  hosts: servidores
+  become: yes
+  tasks:
+    - name: Mostrar mensaje con cowsay
+      command: cowsay "Configuración completada correctamente 🐮"
